@@ -574,7 +574,7 @@ export default function RoomDetailPage() {
                                       </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                      {currentProduct.availableFinishes.map((finish) => (
+                                      {currentProduct.availableFinishes?.map((finish) => (
                                         <SelectItem key={finish} value={finish}>
                                           {finishLabels[finish] || finish}
                                         </SelectItem>
@@ -604,7 +604,7 @@ export default function RoomDetailPage() {
                                       </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                      {currentProduct.availableTreatments.map((treatment) => (
+                                      {currentProduct.availableTreatments?.map((treatment) => (
                                         <SelectItem key={treatment} value={treatment}>
                                           {treatmentLabels[treatment] || treatment}
                                         </SelectItem>

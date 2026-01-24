@@ -154,7 +154,20 @@ export class MemStorage implements IStorage {
 
     sampleProducts.forEach((product) => {
       const id = randomUUID();
-      this.products.set(id, { ...product, id });
+      const fullProduct: Product = {
+        id,
+        name: product.name,
+        collection: product.collection ?? null,
+        category: product.category,
+        description: product.description ?? null,
+        imageUrl: product.imageUrl ?? null,
+        availableFinishes: product.availableFinishes ?? null,
+        availableTreatments: product.availableTreatments ?? null,
+        dimensions: product.dimensions ?? null,
+        mounting: product.mounting ?? null,
+        maintenance: product.maintenance ?? null,
+      };
+      this.products.set(id, fullProduct);
     });
   }
 
@@ -190,8 +203,12 @@ export class MemStorage implements IStorage {
   async createProject(insertProject: InsertProject): Promise<Project> {
     const id = randomUUID();
     const project: Project = {
-      ...insertProject,
       id,
+      name: insertProject.name,
+      client: insertProject.client ?? null,
+      location: insertProject.location ?? null,
+      status: insertProject.status ?? "concept",
+      notes: insertProject.notes ?? null,
       createdAt: new Date(),
     };
     this.projects.set(id, project);
@@ -226,7 +243,14 @@ export class MemStorage implements IStorage {
 
   async createRoom(insertRoom: InsertRoom): Promise<Room> {
     const id = randomUUID();
-    const room: Room = { ...insertRoom, id };
+    const room: Room = {
+      id,
+      projectId: insertRoom.projectId,
+      name: insertRoom.name,
+      type: insertRoom.type ?? "other",
+      description: insertRoom.description ?? null,
+      notes: insertRoom.notes ?? null,
+    };
     this.rooms.set(id, room);
     return room;
   }
@@ -259,7 +283,19 @@ export class MemStorage implements IStorage {
 
   async createProduct(insertProduct: InsertProduct): Promise<Product> {
     const id = randomUUID();
-    const product: Product = { ...insertProduct, id };
+    const product: Product = {
+      id,
+      name: insertProduct.name,
+      collection: insertProduct.collection ?? null,
+      category: insertProduct.category,
+      description: insertProduct.description ?? null,
+      imageUrl: insertProduct.imageUrl ?? null,
+      availableFinishes: insertProduct.availableFinishes ?? null,
+      availableTreatments: insertProduct.availableTreatments ?? null,
+      dimensions: insertProduct.dimensions ?? null,
+      mounting: insertProduct.mounting ?? null,
+      maintenance: insertProduct.maintenance ?? null,
+    };
     this.products.set(id, product);
     return product;
   }
@@ -296,7 +332,16 @@ export class MemStorage implements IStorage {
 
   async createRoomMaterial(insertMaterial: InsertRoomMaterial): Promise<RoomMaterial> {
     const id = randomUUID();
-    const material: RoomMaterial = { ...insertMaterial, id };
+    const material: RoomMaterial = {
+      id,
+      roomId: insertMaterial.roomId,
+      productId: insertMaterial.productId,
+      finish: insertMaterial.finish ?? null,
+      treatment: insertMaterial.treatment ?? null,
+      position: insertMaterial.position ?? null,
+      quantity: insertMaterial.quantity ?? 1,
+      notes: insertMaterial.notes ?? null,
+    };
     this.roomMaterials.set(id, material);
     return material;
   }
