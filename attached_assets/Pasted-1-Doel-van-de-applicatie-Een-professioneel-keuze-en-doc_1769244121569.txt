@@ -1,0 +1,206 @@
+1. Doel van de applicatie
+
+Een professioneel keuze- en documentatieplatform voor interieurarchitecten om:
+
+deurbeslag, spiegels en andere interieurmaterialen te selecteren
+
+keuzes per project en per ruimte te organiseren
+
+materiaaluitvoeringen ruimtespecifiek vast te leggen
+
+alles visueel en technisch correct te documenteren richting klant, aannemer en producent
+
+2. Gebruikers & Rollen
+
+Interieurarchitect (hoofdgebruiker)
+
+Collega / teamlid (optioneel)
+
+Klant (leesrechten / goedkeuring)
+
+Producent / leverancier (optioneel – beperkte inzage)
+
+3. Projectstructuur (kern van de app)
+3.1 Projectbeheer
+
+Per project:
+
+Projectnaam, klant, locatie
+
+Status (concept / in ontwerp / goedgekeurd / uitgevoerd)
+
+Referentiebeelden / sfeer
+
+Algemene notities
+
+Exportinstellingen (PDF, Excel, technische fiches)
+
+3.2 Ruimtebeheer (cruciaal)
+
+Binnen elk project:
+
+Aanmaak van ruimtes (bv. inkom, keuken, badkamer, slaapkamer)
+
+Ruimtetypes (privé, natte ruimte, circulatie, etc.)
+
+Optioneel: koppeling aan plattegrond
+
+Per ruimte:
+
+Eigen beschrijving en opmerkingen
+
+Eigen materiaalkeuzes
+
+Eigen uitvoeringen
+
+Eigen visualisatie
+
+4. Materiaalbibliotheek
+4.1 Productcategorieën
+
+Deurbeslag (krukken, scharnieren, sloten)
+
+Spiegels
+
+Accessoires
+
+Andere objecten (uitbreidbaar)
+
+4.2 Productdetailpagina
+
+Per product:
+
+Naam + collectie
+
+Minimalistische productvisuals (illus-style)
+
+Beschikbare uitvoeringen:
+
+materialen (brons, RVS, zwart staal, …)
+
+afwerkingen (mat, gepolijst, geborsteld)
+
+Technische info:
+
+afmetingen
+
+montage
+
+onderhoud
+
+Referentiebeelden in interieurcontext
+
+5. Materiaalkeuze per ruimte
+5.1 Ruimte-specifieke selectie
+
+Voor elke ruimte kan de architect:
+
+Meerdere materialen toevoegen
+
+Per materiaal kiezen:
+
+uitvoering
+
+positie (bv. deur links, douchedeur, wand)
+
+hoeveelheid
+
+Notities toevoegen per materiaal
+
+➡️ Hetzelfde product kan dus verschillende uitvoeringen hebben per ruimte
+(bv. zwarte kruk in badkamer, messing in leefruimte)
+
+5.2 Conflictdetectie (nice-to-have)
+
+Waarschuwing bij inconsistente keuzes
+
+Suggesties voor uniforme uitvoeringen indien gewenst
+
+6. Visualisatie & UX (illus-object aligned)
+6.1 Visuele stijl
+
+Licht, rustig, high-end
+
+Veel witruimte
+
+Grote productbeelden
+
+Typografie & kleurgebruik afgestemd op illus-object.com
+
+Focus op object + materiaal
+
+6.2 Visualisatietools
+
+Per ruimte:
+
+moodboard-achtige view
+
+product + uitvoering naast elkaar
+
+Toggle tussen:
+
+lijstweergave (technisch)
+
+visuele weergave (presentatie)
+
+6.3 Detailinteractie
+
+Hover/zoom op afwerkingen
+
+Side-by-side vergelijking van uitvoeringen
+
+Donkere / lichte achtergrond toggle (materiaalgevoel)
+
+7. Documentatie & Output
+7.1 Automatische projectdocumentatie
+
+Overzicht per project
+
+Detail per ruimte
+
+Detail per materiaal:
+
+product
+
+uitvoering
+
+aantallen
+
+opmerkingen
+
+7.2 Exports
+
+PDF (presentatie voor klant)
+
+Technisch dossier (aannemer)
+
+Materiaallijst (bestelling)
+
+8. Samenwerking & Feedback
+
+Klant kan:
+
+ruimtes bekijken
+
+keuzes goedkeuren of becommentariëren
+
+Versiegeschiedenis per project
+
+Wijzigingen loggen per ruimte
+
+9. Extra features (optioneel / fase 2)
+
+Favorietenbibliotheek per architect
+
+Standaardruimtes / templates
+
+Prijsindicaties (optioneel verborgen)
+
+Integratie met BIM / CAD
+
+AR-preview van objecten
+
+10. Samenvattend kernprincipe
+
+De ruimte is de sleutel.
+Elk materiaal leeft binnen een ruimte, met zijn eigen uitvoering, context en visualisatie — volledig in lijn met het serene, objectgerichte karakter van illus-object
