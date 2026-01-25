@@ -53,15 +53,12 @@ export async function registerRoutes(
         return res.status(500).json({ error: "Failed to connect to Odoo" });
       }
 
-      // Try to get a simple search with a domain filter
-      // Using [['id', '>', 0]] to get all records since empty domain seems to cause issues
       const partnerIds = await odooClient.search(
         "res.partner",
         [["id", ">", 0]],
         { limit: 5 }
       );
 
-      // Then read the details
       let partners: any[] = [];
       if (partnerIds.length > 0) {
         partners = await odooClient.read(
@@ -82,6 +79,77 @@ export async function registerRoutes(
         error: "Odoo test failed",
         details: error.message,
       });
+    }
+  });
+
+  app.get("/api/odoo/product-categories", async (req, res) => {
+    try {
+      await odooClient.connect();
+      const categories = await odooClient.searchRead(
+        "product.category",
+        [["id", ">", 0]],
+        ["id", "name", "complete_name", "parent_id"],
+        { limit: 100 }
+      );
+      res.json({ success: true, categories });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch categories", details: error.message });
+    }
+  });
+
+  app.get("/api/odoo/product-fields", async (req, res) => {
+    try {
+      await odooClient.connect();
+      const fields = await odooClient.fieldsGet("product.product", ["string", "type"]);
+      res.json({ success: true, fields });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch product fields", details: error.message });
+    }
+  });
+
+  app.get("/api/odoo/products", async (req, res) => {
+    try {
+      await odooClient.connect();
+      const categoryNames = (req.query.categories as string)?.split(",") || [];
+      
+      let categoryIds: number[] = [];
+      if (categoryNames.length > 0) {
+        const allCategories = await odooClient.searchRead(
+          "product.category",
+          [["id", ">", 0]],
+          ["id", "name", "complete_name"],
+          { limit: 500 }
+        );
+        
+        categoryIds = allCategories
+          .filter((cat: any) => 
+            categoryNames.some(name => 
+              cat.name?.toLowerCase().includes(name.toLowerCase()) ||
+              cat.complete_name?.toLowerCase().includes(name.toLowerCase())
+            )
+          )
+          .map((cat: any) => cat.id);
+      }
+
+      const domain: any[] = categoryIds.length > 0 
+        ? [["categ_id", "in", categoryIds]]
+        : [["id", ">", 0]];
+
+      const products = await odooClient.searchRead(
+        "product.product",
+        domain,
+        ["id", "name", "default_code", "categ_id", "list_price", "description_sale"],
+        { limit: 200 }
+      );
+
+      res.json({ 
+        success: true, 
+        count: products.length,
+        categoryIds,
+        products 
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch products", details: error.message });
     }
   });
   
