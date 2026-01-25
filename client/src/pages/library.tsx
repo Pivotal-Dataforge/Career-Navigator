@@ -35,7 +35,12 @@ import {
 import { z } from "zod";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { Product, MaterialCategory } from "@shared/schema";
+import type { Product } from "@shared/schema";
+
+// Extended product type with price from Odoo
+interface ProductWithPrice extends Product {
+  price?: number;
+}
 import { useState, useMemo } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -54,8 +59,8 @@ const productSchema = z.object({
 
 type ProductForm = z.infer<typeof productSchema>;
 
-const categoryLabels: Record<MaterialCategory, string> = {
-  door_hardware: "Door Hardware",
+const categoryLabels: Record<string, string> = {
+  door_hardware: "Architectural Hardware",
   mirrors: "Mirrors",
   accessories: "Accessories",
   other: "Other",
@@ -79,7 +84,7 @@ const treatmentOptions = [
   { value: "antique", label: "Antique" },
 ];
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product }: { product: ProductWithPrice }) {
   return (
     <Card
       className="group overflow-visible border border-card-border hover-elevate transition-all duration-200"
@@ -109,7 +114,7 @@ function ProductCard({ product }: { product: Product }) {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant="secondary" className="text-xs">
-            {categoryLabels[product.category as MaterialCategory] || product.category}
+            {categoryLabels[product.category] || product.category}
           </Badge>
           {product.availableFinishes && product.availableFinishes.length > 0 && (
             <span className="text-xs text-muted-foreground">
@@ -117,6 +122,11 @@ function ProductCard({ product }: { product: Product }) {
             </span>
           )}
         </div>
+        {product.price && product.price > 1 && (
+          <p className="text-sm font-medium mt-2">
+            €{product.price.toLocaleString()}
+          </p>
+        )}
         {product.description && (
           <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
             {product.description}
@@ -127,7 +137,7 @@ function ProductCard({ product }: { product: Product }) {
   );
 }
 
-function ProductListItem({ product }: { product: Product }) {
+function ProductListItem({ product }: { product: ProductWithPrice }) {
   return (
     <div
       className="flex items-center gap-4 py-4 px-4 border-b border-border last:border-b-0 hover-elevate"
@@ -153,7 +163,7 @@ function ProductListItem({ product }: { product: Product }) {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant="secondary" className="text-xs">
-            {categoryLabels[product.category as MaterialCategory] || product.category}
+            {categoryLabels[product.category] || product.category}
           </Badge>
           {product.availableFinishes && product.availableFinishes.length > 0 && (
             <span className="text-xs text-muted-foreground">
@@ -167,9 +177,9 @@ function ProductListItem({ product }: { product: Product }) {
           )}
         </div>
       </div>
-      {product.dimensions && (
-        <span className="text-sm text-muted-foreground hidden md:block">
-          {product.dimensions}
+      {product.price && product.price > 1 && (
+        <span className="text-sm font-medium hidden md:block">
+          €{product.price.toLocaleString()}
         </span>
       )}
     </div>
@@ -214,7 +224,7 @@ export default function LibraryPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const { toast } = useToast();
 
-  const { data: products, isLoading } = useQuery<Product[]>({
+  const { data: products, isLoading } = useQuery<ProductWithPrice[]>({
     queryKey: ["/api/products"],
   });
 
@@ -348,7 +358,7 @@ export default function LibraryPage() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="door_hardware">Door Hardware</SelectItem>
+                              <SelectItem value="door_hardware">Architectural Hardware</SelectItem>
                               <SelectItem value="mirrors">Mirrors</SelectItem>
                               <SelectItem value="accessories">Accessories</SelectItem>
                               <SelectItem value="other">Other</SelectItem>
@@ -510,13 +520,13 @@ export default function LibraryPage() {
             />
           </div>
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-[180px]" data-testid="select-filter-category">
+            <SelectTrigger className="w-[200px]" data-testid="select-filter-category">
               <Filter className="w-4 h-4 mr-2" />
               <SelectValue placeholder="All categories" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Categories</SelectItem>
-              <SelectItem value="door_hardware">Door Hardware</SelectItem>
+              <SelectItem value="door_hardware">Architectural Hardware</SelectItem>
               <SelectItem value="mirrors">Mirrors</SelectItem>
               <SelectItem value="accessories">Accessories</SelectItem>
               <SelectItem value="other">Other</SelectItem>

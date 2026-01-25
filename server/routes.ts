@@ -276,12 +276,114 @@ export async function registerRoutes(
 
   // ============ Products ============
 
+  // Helper function to map Odoo category to our MaterialCategory
+  function mapOdooCategory(categId: any): string {
+    if (!categId) return "other";
+    const categoryName = Array.isArray(categId) ? categId[1] : String(categId);
+    const lowerName = categoryName.toLowerCase();
+    if (lowerName.includes("mirror")) return "mirrors";
+    if (lowerName.includes("accessor")) return "accessories";
+    if (lowerName.includes("hardware") || lowerName.includes("architectural")) return "door_hardware";
+    return "other";
+  }
+
+  // Helper function to extract finish from product code
+  function extractFinishFromCode(code: string): string[] {
+    if (!code) return [];
+    const finishMap: Record<string, string> = {
+      "AB": "bronze",
+      "ABV": "bronze",
+      "ABW": "bronze",
+      "DB": "brass",
+      "DBV": "brass",
+      "BS": "stainless_steel",
+      "WS": "stainless_steel",
+      "NB": "nickel",
+      "NP": "nickel",
+      "BB": "black_steel",
+    };
+    
+    const parts = code.split(" ");
+    const lastPart = parts[parts.length - 1];
+    
+    if (finishMap[lastPart]) {
+      return [finishMap[lastPart]];
+    }
+    return [];
+  }
+
+  // Helper to extract base product name (without finish variant)
+  function extractBaseName(name: string): string {
+    return name.replace(/\s+(Brass|Steel|Nickel|Bronze|Chrome|Copper)$/i, "").trim();
+  }
+
   app.get("/api/products", async (req, res) => {
     try {
+      // Try to fetch from Odoo first
+      const connected = await odooClient.connect();
+      
+      if (connected) {
+        // Fetch products from Mirrors, Accessories, and Architectural Hardware categories
+        const targetCategories = [4, 5, 6]; // Mirrors, Accessories, Architectural Hardware
+        
+        const odooProducts = await odooClient.searchRead(
+          "product.product",
+          [["categ_id", "in", targetCategories]],
+          ["id", "name", "default_code", "categ_id", "list_price", "description_sale"],
+          { limit: 500 }
+        );
+
+        // Group products by base name to collect all finishes
+        const productGroups = new Map<string, any>();
+        
+        for (const p of odooProducts) {
+          const baseName = extractBaseName(p.name);
+          const category = mapOdooCategory(p.categ_id);
+          const key = `${baseName}-${category}`;
+          
+          if (!productGroups.has(key)) {
+            productGroups.set(key, {
+              id: String(p.id),
+              name: baseName,
+              collection: p.default_code ? p.default_code.split(" ")[0] : null,
+              category: category,
+              description: p.description_sale || null,
+              imageUrl: null,
+              availableFinishes: [],
+              availableTreatments: [],
+              dimensions: null,
+              mounting: null,
+              maintenance: null,
+              price: p.list_price,
+            });
+          }
+          
+          // Add finishes from this variant
+          const finishes = extractFinishFromCode(p.default_code);
+          const group = productGroups.get(key)!;
+          for (const finish of finishes) {
+            if (!group.availableFinishes.includes(finish)) {
+              group.availableFinishes.push(finish);
+            }
+          }
+        }
+
+        const products = Array.from(productGroups.values());
+        return res.json(products);
+      }
+      
+      // Fallback to local storage if Odoo is not connected
       const products = await storage.getProducts();
       res.json(products);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch products" });
+    } catch (error: any) {
+      console.error("Failed to fetch products:", error.message);
+      // Fallback to local storage on error
+      try {
+        const products = await storage.getProducts();
+        res.json(products);
+      } catch {
+        res.status(500).json({ error: "Failed to fetch products" });
+      }
     }
   });
 

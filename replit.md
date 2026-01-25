@@ -62,6 +62,8 @@ The application connects to an Odoo ERP instance for data synchronization.
 - `GET /api/odoo/status` - Get Odoo connection status and configuration
 - `POST /api/odoo/connect` - Establish connection to Odoo
 - `GET /api/odoo/test` - Test connection with sample data retrieval
+- `GET /api/odoo/product-categories` - List all product categories from Odoo
+- `GET /api/odoo/products?categories=mirrors,accessories,architectural%20hardware` - Fetch products by category
 
 ### Odoo Client Methods (server/odoo.ts)
 - `connect()` - Authenticate with Odoo server
@@ -125,16 +127,25 @@ The application runs on port 5000 with the workflow command:
 npm run dev
 ```
 
-## Pre-seeded Products
+## Odoo Product Integration
 
-The material library includes sample products:
-- Arc Door Handle (Minimal Series)
-- Linear Pull Handle (Minimal Series)
-- Concealed Hinge System (Invisible Hardware)
-- Floating Shelf Mirror (Reflection)
-- Circular Vanity Mirror (Reflection)
-- Towel Ring (Bath Essentials)
-- Robe Hook (Bath Essentials)
-- Flush Pull (Invisible Hardware)
+The material library fetches products directly from the connected Odoo ERP system. Products are loaded from three Odoo categories:
+- **Mirrors** (Category ID 4): Béatrice, Edie, and other mirror collections
+- **Accessories** (Category ID 5): Brushes, Bins, and bathroom accessories
+- **Architectural Hardware** (Category ID 6): Cabinet handles, cylinder escutcheons, door hardware
 
-Each product has available finishes (bronze, stainless steel, black steel, brass, chrome, nickel, copper) and surface treatments (matte, polished, brushed, satin, antique).
+### Product Mapping from Odoo
+The system transforms Odoo product data to the internal Product format:
+- Products are grouped by base name to consolidate finish variants
+- Finishes are extracted from product codes (e.g., ABV → bronze, DBV → brass, NB → nickel)
+- Categories are mapped: Mirrors → "mirrors", Accessories → "accessories", Architectural Hardware → "door_hardware"
+- Prices are displayed in EUR
+
+### Available Finish Codes
+- `AB`, `ABV`, `ABW` → Bronze
+- `DB`, `DBV` → Brass
+- `BS`, `WS` → Stainless Steel
+- `NB`, `NP` → Nickel
+- `BB` → Black Steel
+
+If Odoo connection fails, the system falls back to local in-memory storage.
