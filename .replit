@@ -37,3 +37,10 @@ author = "agent"
 task = "shell.exec"
 args = "npm run dev"
 waitForPort = 5000
+
+[userenv]
+
+[userenv.shared]
+ODOO_URL = "https://www.illus-object.com/"
+ODOO_DATABASE = "Illus"
+ODOO_USERNAME = "julie@illus-object.com"

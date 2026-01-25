@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { odooClient } from "./odoo";
 import {
   insertProjectSchema,
   insertRoomSchema,
@@ -12,6 +13,66 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+
+  // ============ Odoo Connection ============
+
+  app.get("/api/odoo/status", async (req, res) => {
+    try {
+      const config = odooClient.getConfig();
+      res.json({
+        configured: !!(config.url && config.db && config.username && config.hasApiKey),
+        connected: odooClient.isConnected(),
+        config: {
+          url: config.url,
+          database: config.db,
+          username: config.username,
+        },
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get Odoo status" });
+    }
+  });
+
+  app.post("/api/odoo/connect", async (req, res) => {
+    try {
+      const success = await odooClient.connect();
+      if (success) {
+        res.json({ success: true, message: "Connected to Odoo successfully" });
+      } else {
+        res.status(500).json({ success: false, message: "Failed to connect to Odoo" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ success: false, message: error.message || "Connection failed" });
+    }
+  });
+
+  app.get("/api/odoo/test", async (req, res) => {
+    try {
+      const success = await odooClient.connect();
+      if (!success) {
+        return res.status(500).json({ error: "Failed to connect to Odoo" });
+      }
+
+      // Try to get list of available models
+      const partners = await odooClient.searchRead(
+        "res.partner",
+        [],
+        ["name", "email"],
+        { limit: 5 }
+      );
+
+      res.json({
+        success: true,
+        message: "Odoo connection test successful",
+        sampleData: partners,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        error: "Odoo test failed",
+        details: error.message,
+      });
+    }
+  });
   
   // ============ Projects ============
   
