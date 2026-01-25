@@ -14,11 +14,12 @@ ILLUS Material Studio allows interior architects to:
 ## Tech Stack
 
 - **Frontend**: React + TypeScript with Vite
-- **Backend**: Express.js with in-memory storage
+- **Backend**: Express.js with in-memory storage + Odoo integration
 - **Styling**: Tailwind CSS with custom design tokens
 - **UI Components**: shadcn/ui
 - **Routing**: wouter
 - **State Management**: TanStack Query
+- **External API**: Odoo ERP via XML-RPC (async-odoo-xmlrpc)
 
 ## Project Structure
 
@@ -41,10 +42,37 @@ client/
 server/
 ├── routes.ts              # API endpoints
 ├── storage.ts             # In-memory storage with sample products
+├── odoo.ts                # Odoo XML-RPC client
 └── index.ts
 shared/
 └── schema.ts              # Data models and types
 ```
+
+## Odoo Integration
+
+The application connects to an Odoo ERP instance for data synchronization.
+
+### Configuration (Environment Variables)
+- `ODOO_URL` - Odoo server URL (e.g., https://www.illus-object.com/)
+- `ODOO_DATABASE` - Odoo database name (e.g., illus)
+- `ODOO_USERNAME` - Odoo user email
+- `ODOO_API_KEY` - Odoo API key (stored as secret)
+
+### Odoo API Endpoints
+- `GET /api/odoo/status` - Get Odoo connection status and configuration
+- `POST /api/odoo/connect` - Establish connection to Odoo
+- `GET /api/odoo/test` - Test connection with sample data retrieval
+
+### Odoo Client Methods (server/odoo.ts)
+- `connect()` - Authenticate with Odoo server
+- `search(model, domain, options)` - Search for record IDs
+- `searchRead(model, domain, fields, options)` - Search and read records
+- `read(model, ids, fields)` - Read specific records by ID
+- `create(model, values)` - Create a new record
+- `write(model, ids, values)` - Update existing records
+- `unlink(model, ids)` - Delete records
+- `searchCount(model, domain)` - Count matching records
+- `fieldsGet(model, attributes)` - Get field definitions
 
 ## Data Models
 

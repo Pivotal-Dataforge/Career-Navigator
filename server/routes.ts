@@ -53,17 +53,28 @@ export async function registerRoutes(
         return res.status(500).json({ error: "Failed to connect to Odoo" });
       }
 
-      // Try to get list of available models
-      const partners = await odooClient.searchRead(
+      // Try to get a simple search with a domain filter
+      // Using [['id', '>', 0]] to get all records since empty domain seems to cause issues
+      const partnerIds = await odooClient.search(
         "res.partner",
-        [],
-        ["name", "email"],
+        [["id", ">", 0]],
         { limit: 5 }
       );
+
+      // Then read the details
+      let partners: any[] = [];
+      if (partnerIds.length > 0) {
+        partners = await odooClient.read(
+          "res.partner",
+          partnerIds,
+          ["name", "email"]
+        );
+      }
 
       res.json({
         success: true,
         message: "Odoo connection test successful",
+        partnerIds,
         sampleData: partners,
       });
     } catch (error: any) {

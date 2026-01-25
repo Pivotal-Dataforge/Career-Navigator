@@ -42,5 +42,5 @@ waitForPort = 5000
 
 [userenv.shared]
 ODOO_URL = "https://www.illus-object.com/"
-ODOO_DATABASE = "Illus"
+ODOO_DATABASE = "illus"
 ODOO_USERNAME = "julie@illus-object.com"
