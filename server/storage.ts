@@ -32,11 +32,13 @@ export interface IStorage {
 
   getProducts(): Promise<Product[]>;
   getProduct(id: string): Promise<Product | undefined>;
+  setProduct(id: string, product: Product): Promise<void>;
   createProduct(product: InsertProduct): Promise<Product>;
   updateProduct(id: string, product: Partial<InsertProduct>): Promise<Product | undefined>;
   deleteProduct(id: string): Promise<boolean>;
 
   getMaterialsByRoom(roomId: string): Promise<RoomMaterialWithProduct[]>;
+  getRawMaterialsByRoom(roomId: string): Promise<RoomMaterial[]>;
   getRoomMaterial(id: string): Promise<RoomMaterial | undefined>;
   createRoomMaterial(material: InsertRoomMaterial): Promise<RoomMaterial>;
   updateRoomMaterial(id: string, material: Partial<InsertRoomMaterial>): Promise<RoomMaterial | undefined>;
@@ -281,6 +283,10 @@ export class MemStorage implements IStorage {
     return this.products.get(id);
   }
 
+  async setProduct(id: string, product: Product): Promise<void> {
+    this.products.set(id, product);
+  }
+
   async createProduct(insertProduct: InsertProduct): Promise<Product> {
     const id = randomUUID();
     const product: Product = {
@@ -324,6 +330,12 @@ export class MemStorage implements IStorage {
       }
     }
     return result;
+  }
+
+  async getRawMaterialsByRoom(roomId: string): Promise<RoomMaterial[]> {
+    return Array.from(this.roomMaterials.values()).filter(
+      (m) => m.roomId === roomId
+    );
   }
 
   async getRoomMaterial(id: string): Promise<RoomMaterial | undefined> {

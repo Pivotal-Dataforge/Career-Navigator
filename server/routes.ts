@@ -369,6 +369,15 @@ export async function registerRoutes(
         }
 
         const products = Array.from(productGroups.values());
+        
+        // Cache Odoo products in local storage so they can be looked up by ID
+        for (const product of products) {
+          const existing = await storage.getProduct(product.id);
+          if (!existing) {
+            await storage.setProduct(product.id, product);
+          }
+        }
+        
         return res.json(products);
       }
       
@@ -440,7 +449,56 @@ export async function registerRoutes(
 
   app.get("/api/rooms/:roomId/materials", async (req, res) => {
     try {
-      const materials = await storage.getMaterialsByRoom(req.params.roomId);
+      let materials = await storage.getMaterialsByRoom(req.params.roomId);
+      
+      // If some materials are missing their product (Odoo products not yet cached),
+      // try fetching them from Odoo
+      const rawMaterials = await storage.getRawMaterialsByRoom(req.params.roomId);
+      if (rawMaterials.length > 0 && materials.length < rawMaterials.length) {
+        // Some products are missing - try to fetch from Odoo
+        try {
+          const connected = await odooClient.connect();
+          if (connected) {
+            const missingIds = rawMaterials
+              .filter(m => !materials.find(mat => mat.id === m.id))
+              .map(m => parseInt(m.productId))
+              .filter(id => !isNaN(id));
+            
+            if (missingIds.length > 0) {
+              const odooProducts = await odooClient.searchRead(
+                "product.product",
+                [["id", "in", missingIds]],
+                ["id", "name", "default_code", "categ_id", "list_price", "description_sale"],
+                { limit: 100 }
+              );
+              
+              for (const p of odooProducts) {
+                const product = {
+                  id: String(p.id),
+                  name: extractBaseName(p.name),
+                  collection: p.default_code ? p.default_code.split(" ")[0] : null,
+                  category: mapOdooCategory(p.categ_id),
+                  description: p.description_sale || null,
+                  imageUrl: null,
+                  availableFinishes: extractFinishFromCode(p.default_code),
+                  availableTreatments: [],
+                  dimensions: null,
+                  mounting: null,
+                  maintenance: null,
+                  price: p.list_price,
+                };
+                await storage.setProduct(String(p.id), product as any);
+              }
+              
+              // Re-fetch materials now that products are cached
+              materials = await storage.getMaterialsByRoom(req.params.roomId);
+            }
+          }
+        } catch {
+          // Ignore Odoo errors, return what we have
+        }
+      }
+      
       res.json(materials);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch materials" });
